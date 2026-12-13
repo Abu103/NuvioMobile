@@ -35,7 +35,7 @@ jobs:
 
       - name: Run language tests
         run: >-
-          ./gradlew :composeApp:allTests
+          ./gradlew :composeApp:testAndroidHostTest
           --tests com.nuvio.app.features.player.AudioLanguageCodeMatchingTest
           --tests com.nuvio.app.features.player.SubtitleLanguageCodeMatchingTest
           --tests com.nuvio.app.features.player.SkoruppaReviewScratchTest
