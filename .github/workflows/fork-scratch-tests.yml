@@ -30,9 +30,12 @@ jobs:
       - name: Prepare runtime properties
         run: touch local.properties
 
+      - name: List verification tasks
+        run: ./gradlew :composeApp:tasks --group=verification
+
       - name: Run language tests
         run: >-
-          ./gradlew :composeApp:testDebugUnitTest
+          ./gradlew :composeApp:allTests
           --tests com.nuvio.app.features.player.AudioLanguageCodeMatchingTest
           --tests com.nuvio.app.features.player.SubtitleLanguageCodeMatchingTest
           --tests com.nuvio.app.features.player.SkoruppaReviewScratchTest
