@@ -1,0 +1,50 @@
+name: Fork Scratch Tests
+
+# Fork-only test harness (Abu103 fork). Dispatch manually on a test branch;
+# never intended for upstream. Runs the #2812 language-matching unit tests
+# plus local scratch cases for skoruppa's PR #2812 review notes.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scratch-tests:
+    name: Run player language tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v6
+
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Prepare runtime properties
+        run: touch local.properties
+
+      - name: Run language tests
+        run: >-
+          ./gradlew :composeApp:testDebugUnitTest
+          --tests com.nuvio.app.features.player.AudioLanguageCodeMatchingTest
+          --tests com.nuvio.app.features.player.SubtitleLanguageCodeMatchingTest
+          --tests com.nuvio.app.features.player.SkoruppaReviewScratchTest
+          --tests com.nuvio.app.features.player.OriginalAudioPreferenceTest
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: scratch-test-results-${{ github.sha }}
+          path: |
+            composeApp/build/test-results/
+            composeApp/build/reports/tests/
+          if-no-files-found: warn
+          retention-days: 7
